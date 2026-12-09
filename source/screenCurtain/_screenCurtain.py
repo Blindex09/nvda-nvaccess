@@ -35,6 +35,9 @@ UNAVAILABLE_WHEN_RECOGNISING_CONTENT_MESSAGE = pgettext(
 	"Cannot enable screen curtain while performing content recognition",
 )
 
+# Translators: Reported when the screen curtain is enabled.
+ENABLED_MESSAGE = _("Screen curtain enabled")
+
 # Translators: Reported when the screen curtain could not be enabled.
 ERROR_ENABLING_MESSAGE = _("Could not enable screen curtain")
 
@@ -174,6 +177,12 @@ class ScreenCurtain:
 		if self.settings["enabled"] and not self.enabled:
 			try:
 				self.enable()
+				if (
+					not self.settings["playToggleSounds"]
+					and not _TrackNVDAInitialization.isInitializationComplete()
+				):
+					# No sound is played, so tell the user that Screen Curtain is on once NVDA can speak.
+					postNvdaStartup.register(self._postInitialisationActivationMessage)
 			except RuntimeError:
 				log.error("Failed to enable Screen Curtain", exc_info=True)  # noqa: G201
 				if _TrackNVDAInitialization.isInitializationComplete():
@@ -194,6 +203,13 @@ class ScreenCurtain:
 	def _postInitialisationActivationFailureMessage(self) -> None:
 		wx.CallAfter(ModernMessageDialog.alert, ERROR_ENABLING_AT_STARTUP_MESSAGE, ERROR_ENABLING_MESSAGE)
 		postNvdaStartup.unregister(self._postInitialisationActivationFailureMessage)
+
+	def _postInitialisationActivationMessage(self) -> None:
+		"""Report that Screen Curtain was enabled at startup, when no sound announces it."""
+		postNvdaStartup.unregister(self._postInitialisationActivationMessage)
+		import ui
+
+		ui.message(ENABLED_MESSAGE)
 
 	@property
 	def settings(self) -> ScreenCurtainSettings:
