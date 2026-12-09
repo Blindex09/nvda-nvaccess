@@ -2621,6 +2621,17 @@ class GlobalCommands(ScriptableObject):
 		wx.CallAfter(gui.mainFrame.onExitCommand, None)
 
 	@script(
+		# Translators: Input help mode message for the command that shows the exit options dialog.
+		description=_(
+			"Shows the exit options dialog, with the options to exit or restart NVDA, "
+			"even if showing exit options is turned off in General settings",
+		),
+		gesture="kb:NVDA+shift+q",
+	)
+	def script_showExitOptions(self, gesture):
+		wx.CallAfter(gui.mainFrame.onExitOptionsCommand, None)
+
+	@script(
 		# Translators: Input help mode message for restart NVDA command.
 		description=_("Restarts NVDA!"),
 	)

@@ -330,14 +330,22 @@ class MainFrame(wx.Frame):
 		)
 		self.sysTrayIcon.evaluateUpdatePendingUpdateMenuItemCommand()
 
+	def _showExitDialog(self) -> None:
+		self.prePopup()
+		d = ExitDialog(self)
+		d.Raise()
+		d.Show()
+		self.postPopup()
+
+	@blockAction.when(blockAction.Context.MODAL_DIALOG_OPEN)
+	def onExitOptionsCommand(self, evt):
+		"""Shows the exit options dialog, even when "Show exit options when exiting NVDA" is turned off."""
+		self._showExitDialog()
+
 	@blockAction.when(blockAction.Context.MODAL_DIALOG_OPEN)
 	def onExitCommand(self, evt):
 		if config.conf["general"]["askToExit"]:
-			self.prePopup()
-			d = ExitDialog(self)
-			d.Raise()
-			d.Show()
-			self.postPopup()
+			self._showExitDialog()
 		else:
 			if not core.triggerNVDAExit():
 				log.error("NVDA already in process of exiting, this indicates a logic error.")

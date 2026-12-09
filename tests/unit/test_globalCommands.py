@@ -239,3 +239,18 @@ class SpeechModeSwitching(unittest.TestCase):
 			self._executeSpeechModeCycleScript()
 			seenModes.add(self._getCurrSpeechMode())
 		self.assertEqual(seenModes, {speech.SpeechMode.talk, speech.SpeechMode.beeps})
+
+
+class TestShowExitOptions(unittest.TestCase):
+	"""The command that shows the exit options dialog must not depend on the "askToExit" setting."""
+
+	def test_showExitOptionsAlwaysOpensTheExitOptions(self):
+		with (
+			patch.object(globalCommands.gui, "mainFrame") as mainFrame,
+			patch.object(globalCommands.wx, "CallAfter") as callAfter,
+		):
+			globalCommands.commands.script_showExitOptions(_FakeInputGesture())
+		callAfter.assert_called_once_with(mainFrame.onExitOptionsCommand, None)
+
+	def test_showExitOptionsHasTheGestureNvdaShiftQ(self):
+		self.assertIn("kb:NVDA+shift+q", globalCommands.commands.script_showExitOptions.gestures)
